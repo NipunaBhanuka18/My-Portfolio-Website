@@ -12,8 +12,8 @@ export default function TechRadarTile() {
     { name: 'SQL & PostgreSQL (pgvector)', proficiency: 85, color: '#336791' },
     { name: 'Node.js & Express', proficiency: 85, color: '#68a063' },
     { name: 'React Native (Expo)', proficiency: 80, color: '#00d8ff' },
-    { name: 'Cloud DevOps', proficiency: 80, color: '#ff9900' },
-    { name: 'GenAI & LangGraph', proficiency: 75, color: '#9b59b6' },
+    { name: 'Cloud & AWS (Bedrock, S3)', proficiency: 85, color: '#ff9900' },
+    { name: 'GenAI & RAG (LangGraph, SSE)', proficiency: 88, color: '#9b59b6' },
     { name: 'Docker', proficiency: 75, color: '#2496ed' },
   ];
 

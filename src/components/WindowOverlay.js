@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import Tilt from 'react-parallax-tilt';
 
 import SlRegulaAiTile from './BentoGrid/SlRegulaAiTile';
+import KnowledgeHubTile from './BentoGrid/KnowledgeHubTile';
 import PrimeShineTile from './BentoGrid/PrimeShineTile';
 import AutoPulseTile from './BentoGrid/AutoPulseTile';
 import TechRadarTile from './BentoGrid/TechRadarTile';
@@ -41,6 +42,7 @@ export default function WindowOverlay({ activeTab, onClose }) {
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
             gap: '24px' 
           }}>
+            <TiltWrapper><KnowledgeHubTile /></TiltWrapper>
             <TiltWrapper><SlRegulaAiTile /></TiltWrapper>
             <TiltWrapper><PrimeShineTile /></TiltWrapper>
             <TiltWrapper><AutoPulseTile /></TiltWrapper>
