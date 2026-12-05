@@ -1,25 +1,37 @@
-'use client';
+import AbstractWallpaper from '@/components/AbstractWallpaper';
+import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
+import ProjectsSection from '@/components/ProjectsSection';
+import ExperienceSection from '@/components/ExperienceSection';
+import SkillsSection from '@/components/SkillsSection';
+import AboutContactSection from '@/components/AboutContactSection';
+import Footer from '@/components/Footer';
+import FloatingNav from '@/components/FloatingNav';
+import CommandMenu from '@/components/CommandMenu';
+import SpotlightTracker from '@/components/SpotlightTracker';
+import Toaster from '@/components/Toaster';
+import MotionProvider from '@/components/MotionProvider';
 
-import React, { useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import Hero3D from '@/components/Hero3D';
-import NavigationDock from '@/components/NavigationDock';
-import WindowOverlay from '@/components/WindowOverlay';
-
+// Server component. The wallpaper is pure server-rendered CSS. Client JS ships only for
+// the small interactive islands (Navbar, FloatingNav, CommandMenu, ProjectsSection/Modal,
+// HoverCard, SpotlightTracker, Toaster, CopyEmailButton, DownloadCvButton, ColomboClock).
 export default function Home() {
-  const [activeTab, setActiveTab] = useState(null);
-
   return (
-    <main style={{ height: '100dvh', width: '100vw', position: 'relative', overflow: 'hidden' }}>
-      <Hero3D />
-      
-      <AnimatePresence mode="wait">
-        {activeTab && (
-          <WindowOverlay activeTab={activeTab} onClose={() => setActiveTab(null)} />
-        )}
-      </AnimatePresence>
-
-      <NavigationDock activeTab={activeTab} setActiveTab={setActiveTab} />
-    </main>
+    <MotionProvider>
+      <AbstractWallpaper />
+      <Navbar />
+      <main>
+        <Hero />
+        <ProjectsSection />
+        <ExperienceSection />
+        <SkillsSection />
+        <AboutContactSection />
+      </main>
+      <Footer />
+      <FloatingNav />
+      <CommandMenu />
+      <SpotlightTracker />
+      <Toaster />
+    </MotionProvider>
   );
 }

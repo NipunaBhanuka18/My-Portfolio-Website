@@ -1,80 +1,187 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap');
+@import 'tailwindcss';
 
-:root {
-  --color-deep-navy: #001f3f;
-  --color-cyber-blue: #0066cc;
-  --color-slate-gray: #708090;
-  --color-neon-accent: #00f0ff;
-  --color-glass-bg: rgba(255, 255, 255, 0.05);
-  --color-glass-border: rgba(255, 255, 255, 0.1);
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #a0aec0;
-  --color-bg-main: #000a18;
+/*
+ * Design tokens: organic nature palette over a fixed abstract wallpaper.
+ * `inline` makes the font tokens resolve to the next/font CSS variables set on <html>.
+ *
+ * Contrast notes (WCAG AA):
+ *  - `accent` (#15803D) is for fills, icons, borders and large display text.
+ *  - Small text in green uses `accent-deep` (#166534).
+ */
+@theme inline {
+  --color-canvas: #e5ece5; /* Wallpaper base tone (also the html fallback) */
+  --color-sage: #d6e4d6;
+  --color-surface: rgb(255 255 255 / 0.65); /* Frosted controls: buttons, chips */
+  --color-ink: #111c18;
+  --color-muted: #4a5d54;
+  --color-line: rgb(21 128 61 / 0.14); /* Internal hairline dividers */
+  --color-accent: #15803d;
+  --color-accent-deep: #166534;
+  --color-accent-soft: #ecfdf5;
+  --color-moss: #65a30d;
+  --color-sand: #d97706;
+
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+@layer base {
+  html {
+    /* Fallback tone behind the fixed wallpaper (also shows on overscroll). */
+    background-color: var(--color-canvas);
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
 
-body {
-  background-color: var(--color-bg-main);
-  color: var(--color-text-primary);
-  font-family: 'Inter', sans-serif;
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    /* Transparent so the fixed AbstractWallpaper shows through every section. */
+    @apply bg-transparent text-ink font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Sora', sans-serif;
-}
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink;
+    text-wrap: balance;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  ::selection {
+    @apply bg-accent/20 text-ink;
+  }
 
-.glass-panel {
-  background: var(--color-glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--color-glass-border);
-  border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-}
-
-/* Base Bento Grid layout */
-.bento-container {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
-}
-
-@media (max-width: 1024px) {
-  .bento-container {
-    grid-template-columns: repeat(2, 1fr);
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
-@media (max-width: 768px) {
-  .bento-container {
-    grid-template-columns: 1fr;
+/*
+ * Frosted optical-glass card: the wallpaper softly refracts behind it, and an inset
+ * 1px top highlight gives the specular "light catch" of a physical glass edge.
+ */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.65);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+    0 8px 30px rgba(17, 28, 24, 0.06);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+/* Ultra-fine paper grain: a static SVG feTurbulence tile, rasterised once. */
+@utility bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/*
+ * Cursor spotlight. SpotlightTracker sets --mouse-x / --mouse-y on the hovered
+ * `.spotlight` card. The glow sits at z-index -1 inside the card's own stacking
+ * context: above the frosted background, below the text. Fine pointers only.
+ */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    background: radial-gradient(
+      420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgb(21 128 61 / 0.11),
+      rgb(101 163 13 / 0.05) 40%,
+      transparent 70%
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover::before {
+      opacity: 1;
+    }
   }
 }
 
-/* Utilities */
-.neon-text {
-  color: var(--color-neon-accent);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+/* Wallpaper drift: transform-only, so the animation runs on the compositor. */
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(6vw, 4vh, 0) rotate(18deg) scale(1.08);
+  }
 }
 
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-7vw, -3vh, 0) rotate(-14deg) scale(1.1);
+  }
+}
+
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.05);
+  }
+  50% {
+    transform: translate3d(5vw, -6vh, 0) rotate(24deg) scale(0.95);
+  }
+}
+
+@keyframes drift-d {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-5vw, 5vh, 0) rotate(-20deg) scale(1.12);
+  }
+}
+
+/* Gentle bob for the wallpaper's glass shapes (transform only). */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(1.2vmax, -1.6vmax, 0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
