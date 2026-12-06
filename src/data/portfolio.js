@@ -15,8 +15,8 @@ export const profile = {
 
   // Swap images here. Paths are relative to /public.
   photos: {
-    profileImage: '/hero.jpg', // Hero portrait
-    aboutImage: '/hero.jpg', // About section frame
+    profileImage: '/hero.jpeg', // Hero portrait
+    aboutImage: '/hero.jpeg', // About section frame
     galleryImages: [], // Optional: [{ src: '/photos/desk.jpg', alt: 'My workspace' }]
   },
 
