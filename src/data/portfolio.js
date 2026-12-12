@@ -88,7 +88,9 @@ export const projectCategories = ['All', 'AI & Agents', 'ML & Research', 'Full-S
  * `image` (optional, relative to /public) renders a 16:9 screenshot preview on the card and in the modal;
  * `imagePosition` (CSS object-position, default top centre) picks which part survives the crop.
  * `details` powers the in-page Details modal. It's restructured from the CV summary,
- * so edit freely to add more depth. `details.benchmarks` renders as a stat grid.
+ * so edit freely to add more depth. `details.benchmarks` renders as a stat grid; `details.story`
+ * ({ title, stack?, body }, `code` spans in backticks) renders as a numbered case study.
+ * `githubLabel` (optional) overrides the modal's "View repository" button text.
  */
 export const projects = [
   {
@@ -104,25 +106,39 @@ export const projects = [
     imageAlt:
       'EchoVerse-Sim studio dashboard in dark mode: residents trading rumours in speech bubbles around the market, an agent inspector with resident nudges and a committed BDI plan, a time-travel timeline and God Mode shock controls.',
     summary:
-      "Deterministic multi-agent civilization sandbox combining classical AI (A* pathfinding, BDI cognitive architecture, Repeated Prisoner's Dilemma bargaining) with event-triggered Gemini 3.5 Flash-Lite cognition—avoiding 99.73% of naive per-tick LLM calls across 138,240 agent-ticks while supporting per-visitor isolated live worlds.",
-    metrics: ['99.73% LLM Call Reduction', '54× Fewer Re-Deliberations & 30/30 Replay', 'Per-Visitor Isolated Worlds & Interactive Sandbox'],
+      'Most multi-agent simulations call an LLM on every tick—causing runaway API costs, latency, and broken world rules. EchoVerse-Sim lets classical AI and game theory run a 16-resident town at $0/tick, waking Gemini 3.5 Flash-Lite only for rare social friction, rumors, and economic shocks—complete with per-visitor isolated live worlds.',
+    metrics: ['99.73% LLM Call Reduction', '54× Fewer Re-Deliberations', '30/30 Bit-Identical Replay', 'Per-Visitor Isolated Worlds'],
     pipeline: ['Seeded World Tick', 'A* + BDI Agents', 'Event-Gated Gemini', 'Checkpoint & Replay'],
-    tech: ['Python', 'FastAPI', 'Next.js 15', 'TypeScript', 'Gemini 3.5 Flash-Lite', 'Pydantic v2', 'HTML5 Canvas', 'pytest'],
+    tech: ['Python', 'FastAPI', 'Next.js 15', 'TypeScript', 'Tailwind CSS', 'HTML5 Canvas', 'Gemini 3.5 Flash-Lite', 'Pydantic v2', 'pytest'],
     github: 'https://github.com/NipunaBhanuka18/EchoVerse',
+    githubLabel: 'GitHub & Technical Report',
     demo: 'https://echo-verse-teal.vercel.app',
     details: {
-      problem:
-        'Calling an LLM for every agent on every tick is slow, costly and non-reproducible. A believable agent society needs language-level cognition only when something actually happens, on top of a deterministic core that can be replayed and measured.',
-      architecture: [
-        '99.73% LLM call reduction: an event-triggered cognitive gatekeeper made 373 Gemini calls across 138,240 agent-ticks, with strict Pydantic state-authority invariants and 0.0000 coin leakage.',
-        "54× fewer re-deliberations & 30/30 replay: structured BDI intention commitment vs. a pure-utility baseline, Repeated Prisoner's Dilemma bargaining, and bit-identical hourly checkpoint replay (269 passing pytest tests).",
-        'Per-visitor isolated worlds & interactive sandbox: session-scoped simulation instances (1× isolated world per concurrent visitor), custom resident onboarding with priority-boosted BDI nudges, live story toasts, and a dedicated zero-scroll 100dvh mobile app shell.',
-      ],
       benchmarks: [
-        { value: '99.73%', label: 'R_avoid · LLM calls avoided' },
-        { value: '54×', label: 'BDI efficiency vs. utility baseline' },
-        { value: '30/30', label: 'Bit-identical replays' },
-        { value: '269', label: 'Passing pytest tests' },
+        { value: '99.73%', label: 'LLM Calls Avoided (373 / 138k ticks)' },
+        { value: '54×', label: 'Fewer BDI Re-Deliberations' },
+        { value: '30/30', label: 'Bit-Identical Replay & 0.0000 Leakage' },
+        { value: '269', label: 'Passing Pytest Tests' },
+      ],
+      story: [
+        {
+          title: 'The Spark & Builder Philosophy',
+          body: 'Built to solve the fatal flaw of naive per-tick LLM agent loops (high cost, non-determinism, hallucinated state) and evolved from a research benchmark engine into an instant-hook, multi-user interactive sandbox on both desktop and mobile.',
+        },
+        {
+          title: 'Neuro-Symbolic Core',
+          stack: 'Python / FastAPI',
+          body: "16 autonomous residents powered by A* pathfinding, structured BDI intention commitment (`54×` fewer re-deliberations), and Repeated Prisoner's Dilemma bargaining—guarded by an event-triggered `Gemini 3.5 Flash-Lite` + `Pydantic v2` gatekeeper (`99.73%` call reduction) and closed-system money conservation (`0.0000` coin leakage).",
+        },
+        {
+          title: 'Scientific Rigor & Time-Travel',
+          body: 'Hourly ring-buffer checkpoints serializing RNG streams and BDI states for `30/30` bit-identical replays and counterfactual timeline forking, backed by 30-seed paired shock benchmarks, 15-seed cognitive ablations (`docs/TECHNICAL_REPORT.md`), and `269` passing `pytest` tests.',
+        },
+        {
+          title: 'Multi-User Product UX & Real-World Concurrency Fixes',
+          stack: 'Next.js 15 / Canvas',
+          body: 'Engineered session-scoped isolated simulation instances (`X-Session-Id` / `?session_id=`, `1x` private worlds per concurrent visitor with LRU eviction, shared global LLM budget caps, and `Economy.absorb_estate` closed-system recycling), zero-friction "Enter EchoVerse" resident onboarding, live BDI nudges & story toasts, and a dedicated `<768px` zero-scroll `100dvh` mobile app shell (`MobileShell.tsx`).',
+        },
       ],
     },
   },

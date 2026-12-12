@@ -129,7 +129,10 @@ function FlagshipCard({ project, onDetails }) {
         {/* Highlight strip */}
         <div className="border-t border-white/75 bg-white/35 p-6 sm:p-8 lg:border-l lg:border-t-0">
           <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">Highlights</p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-1" aria-label="Key metrics">
+          <ul
+            className={`mt-4 grid gap-3 lg:grid-cols-1 ${project.metrics.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}
+            aria-label="Key metrics"
+          >
             {project.metrics.map((m, i) => (
               <li key={m} className="flex items-center gap-3 rounded-2xl border border-white/75 bg-white/70 px-4 py-3.5 shadow-sm">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-xs font-semibold text-white">

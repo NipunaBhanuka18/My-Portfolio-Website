@@ -8,6 +8,19 @@ import { GithubIcon } from './BrandIcons';
 import Pipeline from './Pipeline';
 import ProjectPreview from './ProjectPreview';
 
+/** Renders `inline code` spans from story text without pulling in a Markdown parser. */
+function RichText({ text }) {
+  return text.split(/(`[^`]+`)/).map((part, i) =>
+    part.startsWith('`') && part.endsWith('`') ? (
+      <code key={i} className="rounded bg-accent-soft px-1 py-0.5 font-mono text-[0.8em] text-accent-deep [overflow-wrap:anywhere]">
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -107,22 +120,62 @@ export default function ProjectModal({ project, onClose }) {
             <div className="overflow-y-auto overscroll-contain px-6 py-6 sm:px-8">
               <ProjectPreview project={project} sizes="(min-width: 640px) 610px, calc(100vw - 3rem)" className="mb-6" />
 
+              {project.details?.benchmarks?.length > 0 && (
+                <section className="mb-6">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">
+                    Verified benchmarks
+                  </h3>
+                  <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {project.details.benchmarks.map((b) => (
+                      <div key={b.label} className="flex flex-col rounded-2xl border border-white/75 bg-white/70 px-3 py-3 shadow-sm">
+                        <dt className="order-2 mt-1 text-xs leading-snug text-muted">{b.label}</dt>
+                        <dd className="order-1 font-display text-xl font-bold tracking-tight text-accent-deep">{b.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+
+              {project.details?.story?.length > 0 && (
+                <section className="mb-6" aria-labelledby="project-story-heading">
+                  <h3 id="project-story-heading" className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">
+                    Case study
+                  </h3>
+                  <ol className="mt-3 divide-y divide-white/80 overflow-hidden rounded-2xl border border-white/75 bg-white/55 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8)]">
+                    {project.details.story.map((chapter, i) => (
+                      <li key={chapter.title} className="flex gap-4 px-4 py-5 sm:px-5">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-xs font-semibold text-white">
+                          {i + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <h4 className="font-display text-base font-bold leading-snug tracking-tight text-ink">{chapter.title}</h4>
+                          {chapter.stack && <p className="mt-0.5 font-mono text-[0.7rem] text-accent-deep">{chapter.stack}</p>}
+                          <p className="mt-2 text-[0.92rem] leading-relaxed text-muted">
+                            <RichText text={chapter.body} />
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
               {project.details?.role && (
-                <p className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-ink">
+                <p className="mb-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-ink">
                   <span className="font-semibold">My role · </span>
                   {project.details.role}
                 </p>
               )}
 
               {project.details?.problem && (
-                <section className="mt-6">
+                <section className="mb-6">
                   <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">Problem</h3>
                   <p className="mt-2 leading-relaxed text-muted">{project.details.problem}</p>
                 </section>
               )}
 
               {project.pipeline?.length > 0 && (
-                <section className="@container mt-6">
+                <section className="@container">
                   <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">Pipeline</h3>
                   <div className="mt-3 rounded-2xl border border-white/75 bg-white/60 p-4">
                     <Pipeline steps={project.pipeline} label={`${project.title} architecture pipeline`} />
@@ -146,32 +199,19 @@ export default function ProjectModal({ project, onClose }) {
                 </section>
               )}
 
-              {project.details?.benchmarks?.length > 0 && (
+              {/* The stat grid already carries these numbers, so skip the chips when it's shown. */}
+              {!project.details?.benchmarks?.length && (
                 <section className="mt-6">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">
-                    Verified benchmarks
-                  </h3>
-                  <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {project.details.benchmarks.map((b) => (
-                      <div key={b.label} className="flex flex-col rounded-2xl border border-white/75 bg-white/70 px-3 py-3 shadow-sm">
-                        <dt className="order-2 mt-1 text-xs leading-snug text-muted">{b.label}</dt>
-                        <dd className="order-1 font-display text-xl font-bold tracking-tight text-accent-deep">{b.value}</dd>
-                      </div>
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">Key metrics</h3>
+                  <ul className={`mt-3 grid gap-2 ${project.metrics.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+                    {project.metrics.map((m) => (
+                      <li key={m} className="rounded-xl border border-line bg-accent-soft px-3 py-2.5 font-mono text-xs font-medium text-ink">
+                        {m}
+                      </li>
                     ))}
-                  </dl>
+                  </ul>
                 </section>
               )}
-
-              <section className="mt-6">
-                <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">Key metrics</h3>
-                <ul className="mt-3 grid gap-2 sm:grid-cols-3">
-                  {project.metrics.map((m) => (
-                    <li key={m} className="rounded-xl border border-line bg-accent-soft px-3 py-2.5 font-mono text-xs font-medium text-ink">
-                      {m}
-                    </li>
-                  ))}
-                </ul>
-              </section>
 
               <section className="mt-6">
                 <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">Stack</h3>
@@ -206,7 +246,7 @@ export default function ProjectModal({ project, onClose }) {
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep sm:w-auto"
               >
                 <GithubIcon className="size-4" />
-                View repository
+                {project.githubLabel ?? 'View repository'}
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
             </div>
