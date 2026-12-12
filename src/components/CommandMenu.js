@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Check, Copy, CornerDownLeft, Download, Hash, Mail, Search } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, CornerDownLeft, Download, Hash, Mail, PanelRightOpen, Play, Search } from 'lucide-react';
 import { navLinks, profile, projects } from '@/data/portfolio';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { copyText } from '@/lib/clipboard';
+import { openProject } from '@/lib/projectEvents';
 import { toast } from './Toaster';
 
 /** Open the palette from anywhere (e.g. the Navbar button) without shared React state. */
@@ -55,6 +56,34 @@ export default function CommandMenu() {
           requestAnimationFrame(() => scrollToSection(l.href));
         },
       })),
+      ...projects
+        .filter((p) => p.featured)
+        .map((p) => ({
+          id: `project-${p.slug}`,
+          group: 'Projects',
+          label: p.title,
+          hint: p.subtitle,
+          icon: PanelRightOpen,
+          run: () => {
+            close();
+            // Let the palette unmount (and its focus restore run) before the Details modal opens.
+            requestAnimationFrame(() => openProject(p.slug));
+          },
+        })),
+      ...projects
+        .filter((p) => p.demo)
+        .map((p) => ({
+          id: `demo-${p.slug}`,
+          group: 'Live demos',
+          label: `${p.title} live demo`,
+          hint: p.demo.replace(/^https?:\/\//, ''),
+          icon: Play,
+          external: true,
+          run: () => {
+            openExternal(p.demo);
+            close();
+          },
+        })),
       ...projects.map((p) => ({
         id: `repo-${p.slug}`,
         group: 'Project repositories',

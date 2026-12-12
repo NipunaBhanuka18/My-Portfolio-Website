@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { ArrowUpRight, PanelRightOpen, Star } from 'lucide-react';
+import { ArrowUpRight, PanelRightOpen, Play, Star } from 'lucide-react';
 import { projectCategories, projects } from '@/data/portfolio';
+import { OPEN_PROJECT } from '@/lib/projectEvents';
 import { GithubIcon } from './BrandIcons';
 import Pipeline from './Pipeline';
+import ProjectPreview from './ProjectPreview';
 import ProjectModal from './ProjectModal';
 import SectionHeading from './SectionHeading';
 
@@ -20,7 +22,7 @@ function Badges({ project }) {
           {project.flagship ? 'Flagship' : 'Featured'}
         </span>
       )}
-      {project.categories.map((c) => (
+      {(project.tag ? [project.tag] : project.categories).map((c) => (
         <span key={c} className="rounded-full border border-line px-2.5 py-1 font-mono text-[0.7rem] text-muted">
           {c}
         </span>
@@ -57,6 +59,19 @@ function Actions({ project, onDetails }) {
         <PanelRightOpen className="size-4" aria-hidden="true" />
         Details
       </button>
+      {project.demo && (
+        <a
+          href={project.demo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-deep"
+          aria-label={`Open the ${project.title} live demo`}
+        >
+          <Play className="size-4 fill-current" aria-hidden="true" />
+          Live Demo
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </a>
+      )}
       <a
         href={project.github}
         target="_blank"
@@ -87,7 +102,12 @@ const cardBase =
 /** Wide Bento card for the flagship project (shown when "All" is active). */
 function FlagshipCard({ project, onDetails }) {
   return (
-    <motion.article {...cardMotion} className={`${cardBase} overflow-hidden md:col-span-2`}>
+    <motion.article {...cardMotion} id={`project-${project.slug}`} className={`${cardBase} scroll-mt-24 overflow-hidden md:col-span-2`}>
+      <ProjectPreview
+        project={project}
+        sizes="(min-width: 1152px) 1070px, (min-width: 640px) calc(100vw - 5rem), calc(100vw - 3.5rem)"
+        className="m-3 sm:m-4 sm:mb-0"
+      />
       <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="@container flex flex-col p-6 sm:p-8">
           <Badges project={project} />
@@ -127,7 +147,12 @@ function FlagshipCard({ project, onDetails }) {
 
 function ProjectCard({ project, onDetails }) {
   return (
-    <motion.article {...cardMotion} className={`${cardBase} @container flex h-full flex-col p-6 sm:p-7`}>
+    <motion.article {...cardMotion} id={`project-${project.slug}`} className={`${cardBase} @container flex h-full scroll-mt-24 flex-col p-6 sm:p-7`}>
+      <ProjectPreview
+        project={project}
+        sizes="(min-width: 1152px) 520px, (min-width: 768px) calc(50vw - 5rem), calc(100vw - 5rem)"
+        className="-mx-2 -mt-2 mb-5 sm:-mx-3 sm:-mt-3"
+      />
       <Badges project={project} />
       <h3 className="mt-5 text-xl font-bold tracking-tight sm:text-2xl">{project.title}</h3>
       <p className="mt-1 text-sm font-medium text-accent-deep">{project.subtitle}</p>
@@ -160,7 +185,31 @@ function ProjectCard({ project, onDetails }) {
 export default function ProjectsSection() {
   const [active, setActive] = useState('All');
   const [selected, setSelected] = useState(null);
+  const [pending, setPending] = useState(null);
   const closeModal = useCallback(() => setSelected(null), []);
+
+  // ⌘K "Projects" commands: show every card, then scroll to the project and open its Details.
+  useEffect(() => {
+    const onOpen = (e) => {
+      setActive('All');
+      setPending(e.detail);
+    };
+    window.addEventListener(OPEN_PROJECT, onOpen);
+    return () => window.removeEventListener(OPEN_PROJECT, onOpen);
+  }, []);
+
+  useEffect(() => {
+    if (!pending) return;
+    const id = requestAnimationFrame(() => {
+      const card = document.getElementById(`project-${pending}`);
+      card?.scrollIntoView({ block: 'start' });
+      // Focus the card's Details button so closing the modal returns focus to the card.
+      card?.querySelector('[aria-haspopup="dialog"]')?.focus({ preventScroll: true });
+      setSelected(projects.find((p) => p.slug === pending) ?? null);
+      setPending(null);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pending]);
 
   const visible = active === 'All' ? projects : projects.filter((p) => p.categories.includes(active));
 

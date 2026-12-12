@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Play, X } from 'lucide-react';
 import { GithubIcon } from './BrandIcons';
 import Pipeline from './Pipeline';
+import ProjectPreview from './ProjectPreview';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -85,7 +86,7 @@ export default function ProjectModal({ project, onClose }) {
             {/* Header */}
             <div className="flex items-start justify-between gap-4 border-b border-line bg-white/50 px-6 py-5 sm:px-8">
               <div className="min-w-0">
-                <p className="font-mono text-xs text-accent-deep">{project.categories.join(' · ')}</p>
+                <p className="font-mono text-xs text-accent-deep">{project.tag ?? project.categories.join(' · ')}</p>
                 <h2 id="project-modal-title" className="mt-1 text-2xl font-bold tracking-tight">
                   {project.title}
                 </h2>
@@ -104,6 +105,8 @@ export default function ProjectModal({ project, onClose }) {
 
             {/* Body */}
             <div className="overflow-y-auto overscroll-contain px-6 py-6 sm:px-8">
+              <ProjectPreview project={project} sizes="(min-width: 640px) 610px, calc(100vw - 3rem)" className="mb-6" />
+
               {project.details?.role && (
                 <p className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-ink">
                   <span className="font-semibold">My role · </span>
@@ -143,6 +146,22 @@ export default function ProjectModal({ project, onClose }) {
                 </section>
               )}
 
+              {project.details?.benchmarks?.length > 0 && (
+                <section className="mt-6">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">
+                    Verified benchmarks
+                  </h3>
+                  <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {project.details.benchmarks.map((b) => (
+                      <div key={b.label} className="flex flex-col rounded-2xl border border-white/75 bg-white/70 px-3 py-3 shadow-sm">
+                        <dt className="order-2 mt-1 text-xs leading-snug text-muted">{b.label}</dt>
+                        <dd className="order-1 font-display text-xl font-bold tracking-tight text-accent-deep">{b.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+
               <section className="mt-6">
                 <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">Key metrics</h3>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -167,7 +186,19 @@ export default function ProjectModal({ project, onClose }) {
             </div>
 
             {/* Footer */}
-            <div className="border-t border-line bg-white/50 px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+            <div className="flex flex-col gap-2 border-t border-line bg-white/50 px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:px-8">
+              {project.demo && (
+                <a
+                  href={project.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep sm:w-auto"
+                >
+                  <Play className="size-4 fill-current" aria-hidden="true" />
+                  Live Demo
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+              )}
               <a
                 href={project.github}
                 target="_blank"
