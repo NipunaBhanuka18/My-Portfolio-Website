@@ -104,6 +104,9 @@ export default function ProjectModal({ project, onClose }) {
                   {project.title}
                 </h2>
                 <p className="mt-0.5 text-sm text-muted">{project.subtitle}</p>
+                {project.status && (
+                  <p className="mt-0.5 text-xs font-mono text-muted">{project.status}</p>
+                )}
               </div>
               <button
                 ref={closeRef}
@@ -166,6 +169,12 @@ export default function ProjectModal({ project, onClose }) {
                   {project.details.role}
                 </p>
               )}
+              {project.details?.collaborator && (
+                <p className="mb-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-ink">
+                  <span className="font-semibold">Collaborator · </span>
+                  {project.details.collaborator}
+                </p>
+              )}
 
               {project.details?.problem && (
                 <section className="mb-6">
@@ -196,6 +205,15 @@ export default function ProjectModal({ project, onClose }) {
                       </li>
                     ))}
                   </ul>
+                </section>
+              )}
+
+              {project.details?.caveat && (
+                <section className="mb-6">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-deep">
+                    Note
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-muted">{project.details.caveat}</p>
                 </section>
               )}
 
