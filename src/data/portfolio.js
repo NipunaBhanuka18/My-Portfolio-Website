@@ -65,16 +65,17 @@ export const experience = [
   {
     role: 'AI Engineer Intern',
     company: 'SLT-Mobitel',
-    product: 'Omni Agent / Omni Channel Platform',
-    period: 'Jun 2026 – Jan 2027',
+    product: 'Omni Channel Platform (omni-channel-backend & omni-agent-ui)',
+    period: 'Jul 2026 – Jan 2027',
     current: true,
     location: 'Colombo, Sri Lanka',
     highlights: [
-      'Built reusable TypeScript/Node.js backend components for tenant isolation, tenant-aware middleware, role-based access control (RBAC), and audit logging in a multi-tenant AI customer-engagement SaaS platform.',
-      'Integrated workspace onboarding, authentication, authorization, and API contracts across services.',
-      'Validated backend workflows and supported security hardening for AI agents and tenant-scoped knowledge bases in an AWS architecture.',
+      'Backend, Cloud & MCP: Built reusable multi-tenant REST APIs (TypeScript, Node.js, Express, DynamoDB, Terraform) with AWS Bedrock, Cognito JWT auth, S3, and an integrated Model Context Protocol (MCP) server.',
+      'Security & Multi-Tenancy: Implemented strict tenant isolation, x-tenant-id header-only session validation, tenant-aware middleware, RBAC coverage, and audit logging across workspace onboarding and multi-agent routing workflows.',
+      'Frontend UI & Design System: Built React, TypeScript, and Tailwind CSS v4 interfaces featuring a CSS-variable Dark/Light ThemeContext system, GPU-accelerated FibreBackground animations, live AI & MCP Online status badges, and accessible surface contrast.',
+      'Debugging & Ownership: Resolved cross-layer bugs (agent display-name validation, nested tenantId response mismatch preserving isolation, and overlay pointer-events blocking), merged PRs (#14, #17), coordinated team tasks and supervisor updates, and delivered live multi-service demos (:3001, :3002, :5173).',
     ],
-    tech: ['TypeScript', 'Node.js', 'AWS (Bedrock, S3, Cognito)', 'RBAC', 'Multi-Tenant SaaS', 'AI Agents'],
+    tech: ['TypeScript', 'Node.js', 'Express', 'React', 'Tailwind CSS v4', 'AWS Bedrock', 'Cognito', 'S3', 'DynamoDB', 'Terraform', 'MCP', 'REST APIs'],
   },
 ];
 
@@ -266,7 +267,7 @@ export const skillGroups = [
   {
     title: 'AI & LLM Engineering',
     icon: 'brain',
-    skills: ['LangGraph', 'AI Agents', 'RAG', 'Structured Outputs', 'Prompt Design', 'Tool/API Integration', 'Gemini / Groq / AWS Bedrock'],
+    skills: ['LangGraph', 'AI Agents', 'RAG', 'Structured Outputs', 'Prompt Design', 'Tool/API Integration', 'Gemini / Groq / AWS Bedrock', 'Model Context Protocol (MCP)'],
   },
   {
     title: 'Machine Learning & Data',
@@ -276,12 +277,12 @@ export const skillGroups = [
   {
     title: 'Backend & Full-Stack',
     icon: 'code',
-    skills: ['TypeScript', 'Node.js', 'Express', 'C#', 'ASP.NET Core', 'FastAPI', 'Next.js', 'React', 'Flutter', 'REST APIs'],
+    skills: ['TypeScript', 'Node.js', 'Express', 'Tailwind CSS v4', 'C#', 'ASP.NET Core', 'FastAPI', 'Next.js', 'React', 'Flutter', 'REST APIs'],
   },
   {
     title: 'Cloud & Infrastructure',
     icon: 'cloud',
-    skills: ['AWS (Bedrock, Lambda, S3, Cognito)', 'PostgreSQL', 'pgvector', 'Docker', 'Git', 'GitHub Actions'],
+    skills: ['AWS (Bedrock, Lambda, S3, Cognito)', 'PostgreSQL', 'pgvector', 'Docker', 'Git', 'GitHub Actions', 'DynamoDB', 'Terraform'],
   },
 ];
 
